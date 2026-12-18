@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#edf1f5">
+  <link rel="icon" href="data:,">
+  <title>RoboDojo · Match And Pick From Conveyor</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="console.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="ico-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.8 7.4"/></symbol>
+    <symbol id="ico-home" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8M5 9v11h5v-6h4v6h5V9"/></symbol>
+    <symbol id="ico-stop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ico-network" viewBox="0 0 24 24"><path d="M3 19v-2m5 2v-6m5 6V9m5 10V5" stroke-width="3"/></symbol>
+    <symbol id="ico-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="ico-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+    <symbol id="ico-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="ico-open" viewBox="0 0 24 24"><path d="M7 4H3v16h4m10 0h4V4h-4M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></symbol>
+    <symbol id="ico-shut" viewBox="0 0 24 24"><path d="M1 12h6l-3-3m3 3-3 3m19-3h-6l3-3m-3 3 3 3M8 5h2v14H8m8 0h-2V5h2"/></symbol>
+    <symbol id="ico-down" viewBox="0 0 24 24"><path d="M9 2v4h6V2M9 6l-5 5v7m11-12 5 5v7M12 11v11m-4-4 4 4 4-4"/></symbol>
+    <symbol id="ico-axis" viewBox="0 0 24 24"><path d="M5 3v16h16M5 19 18 6M2 6l3-3 3 3m13 13-3-3m3 3-3 3M13 6h5v5"/></symbol>
+    <symbol id="ico-rotate" viewBox="0 0 24 24"><path d="M12 3v18M8 7c-3.5.7-6 2.5-6 4.6C2 14.5 6.5 17 12 17s10-2.5 10-5.4c0-2-2-3.6-5.7-4.6M20 5l-4 2 2 4"/></symbol>
+    <symbol id="ico-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="ico-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.6 1.6 0 0 1 3.2 0v6-2a1.6 1.6 0 0 1 3.2 0v2-1a1.6 1.6 0 0 1 3.2 0v2a1.6 1.6 0 0 1 3.2 0v3a8 8 0 0 1-3 6H9L3 14a1.7 1.7 0 0 1 2.5-2.3L8 14"/></symbol>
+  </svg>
+  <header>
+    <div class="page topbar">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><g stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M12 9H8v18h4m12 0h4V9h-4M14 17h8m-8 0v3m8-3v3"/></g></svg>
+        <span>RoboDojo</span>
+      </div>
+      <div class="task">
+        <h1>Match And Pick From Conveyor</h1>
+        <span class="standard">标准版</span>
+      </div>
+      <div id="link" class="link" role="img" aria-label="尚未连接"><i></i></div>
+      <div class="telemetry" role="group" aria-label="仿真与连接状态">
+        <span title="本局已推进的仿真时间"><svg class="icon"><use href="#ico-time"/></svg>本局仿真 <span id="simTime">—</span></span>
+        <span title="服务器最近约 3 秒的仿真用时除以现实用时。低于 1.00× 表示仿真较慢。">倍率 <span id="rtf">—</span></span>
+        <span id="fps" title="画面帧率，每秒收到的三路画面组数">— fps</span>
+        <span title="网络延迟，指本机与仿真服务间的往返时间"><svg class="icon"><use href="#ico-network"/></svg><span id="rtt">— ms</span></span>
+      </div>
+      <button id="home" class="button" disabled><svg class="icon"><use href="#ico-home"/></svg><span>双臂归位</span></button>
+      <button id="start" class="button" hidden disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></svg>开始本局</button>
+      <button id="reset" class="button" disabled title="重置本局"><svg class="icon"><use href="#ico-reset"/></svg><span>重置本局</span></button>
+      <button id="stop" class="button" disabled title="停止运动 (Esc)"><svg class="icon"><use href="#ico-stop"/></svg>停止<kbd>Esc</kbd></button>
+    </div>
+  </header>
+  <main class="page">
+    <section id="comparison" aria-label="现实与仿真时间对照" data-state="waiting">
+      <div class="comparison-summary">
+        <span class="sync-status" title="计时满 3 秒后，累计时差在 1% 和 100 毫秒以内，且服务器近期倍率在 0.98× 至 1.02× 之间时显示同步。">
+          <svg class="icon" aria-hidden="true"><use id="syncIcon" href="#ico-time"/></svg>
+          <span id="syncState">时间对照</span>
+        </span>
+        <span id="secondRatio">—</span>
+      </div>
+      <div class="clock-pair">
+        <div class="clock-readings">
+          <div class="clock real" title="Mac 从本次计时起到画面到达时的实际用时">
+            <i aria-hidden="true"></i>现实用时 <span id="wallElapsed">—</span>
+          </div>
+          <span class="relation" aria-hidden="true" id="relation">·</span>
+          <div class="clock simulated" title="同一段画面内 Isaac Sim 物理时钟推进的时间">
+            <i aria-hidden="true"></i>仿真用时 <span id="simElapsed">—</span>
+          </div>
+        </div>
+        <p class="clock-note" title="两边从同一帧开始计时，比较各自经过的时间。画面帧率不参与计算，网络波动可能影响时差。"><span>Mac 时钟</span>与<span>Isaac Sim 物理时钟</span>独立计时，逐帧比对</p>
+      </div>
+      <div class="clock-delta" title="仿真用时减去现实用时。正数表示仿真领先，负数表示仿真落后。画面传输延迟的变化也会影响读数。">
+        仿真时差 <span id="clockDelta">—</span>
+      </div>
+      <button class="button" id="restartTiming" title="从下一帧重新对照时间，保留本局进度和机器人位置" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#ico-reset"/></svg>重新计时
+      </button>
+    </section>
+    <section id="cameras" aria-label="实时画面">
+      <div id="message" role="status" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#ico-check"/></svg>任务成功
+      </div>
+    </section>
+    <section class="controls" aria-label="双臂末端控制">
+      <div class="toolbar">
+        <div class="mode"><h2>末端控制</h2><span>世界坐标系</span></div>
+        <div id="settings" aria-label="单次动作步长"></div>
+        <div class="hint"><svg class="icon"><use href="#ico-hand"/></svg>点按单步，长按连续</div>
+      </div>
+      <div id="arms"></div>
+    </section>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">重置本局？</h2>
+    <p>双臂和传送带上的物体将回到开局位置，当前操作进度会丢失。</p>
+    <form method="dialog">
+      <button class="button" autofocus value="cancel">取消</button>
+      <button class="button" id="confirm-reset" value="reset">重置本局</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,9 @@
+[submodule "RoboDojo/third_party/IsaacLab"]
+	path = RoboDojo/third_party/IsaacLab
+	url = https://github.com/yuechen0614/IsaacLab.git
+[submodule "RoboDojo/third_party/curobo"]
+	path = RoboDojo/third_party/curobo
+	url = https://github.com/yuechen0614/curobo.git
+[submodule "RoboDojo/XPolicyLab"]
+	path = RoboDojo/XPolicyLab
+	url = https://github.com/XPolicyLab/XPolicyLab.git
